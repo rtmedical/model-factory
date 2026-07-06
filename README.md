@@ -77,6 +77,13 @@ babysitting `kubectl`.
 
 ## Architecture
 
+<div align="center">
+  <img src="docs/images/architecture.png" alt="model-factory architecture — a Kubernetes-native medical-image segmentation training factory: dataset-source adapters convert heterogeneous cohorts to nnU-Net datasets, Kueue admits folds by priority and KubeRay fans them across 8×H100 / 14 MIG slices, MLflow + Postgres + MinIO track runs and register 5-fold ensembles, and a browser QA viewer reviews predictions vs. ground truth in 2D/MPR/3D with per-structure Dice/HD95 and cross-validation" width="100%"/>
+</div>
+
+<details>
+<summary>Text version (ASCII)</summary>
+
 ```
                  ┌──────────────────────────┐
    you  ──CLI──▶ │  modelfactory CLI / SDK  │  render Job manifests,
@@ -92,6 +99,8 @@ babysitting `kubectl`.
    │  QA viewer (FastAPI + Next.js) ─ Dice vs ground-truth, 3D     │
    └───────────────────────────────────────────────────────────────┘
 ```
+
+</details>
 
 ---
 
