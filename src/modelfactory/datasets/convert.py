@@ -219,6 +219,42 @@ def _convert_one_case(
         label[mask & ~already] = idx
         annotated.append(sm.canonical)
 
+    # ── optional per-structure volume QC (source-agnostic) ──────────────────
+    # Drop broken / runaway contours by their PAINTED volume (cc). The
+    # `rtstruct` source already gates on raw shoelace volume at discovery
+    # (RTStructDicomSource._list_rt_roi_volumes), so this post-paint gate runs
+    # only for the OTHER sources (e.g. vendor_rtstruct) that don't self-filter.
+    # Bounds live in source_constraints[source_type]["volume_ranges"], keyed by
+    # the on-disk ROI name and matched against the painted (earlier-class-wins)
+    # extent — the same quantity the QC bounds were derived from.
+    if source_type != "rtstruct":
+        vranges = spec.source_constraints.get(source_type, {}).get("volume_ranges", {})
+        if vranges:
+            sp = image.GetSpacing()
+            voxel_cc = (sp[0] * sp[1] * sp[2]) / 1000.0
+            counts = np.bincount(label.ravel(), minlength=len(spec.structures) + 1)
+            rejects: list[tuple[int, str, float]] = []
+            for idx, sm in enumerate(spec.structures, start=1):
+                rng = vranges.get(sm.name_in(source_type))
+                if not rng:
+                    continue
+                cc = float(counts[idx]) * voxel_cc
+                if cc <= 0.0:
+                    continue  # absent / not painted (partial-label masks it)
+                if not (rng[0] <= cc <= rng[1]):
+                    rejects.append((idx, sm.canonical, round(cc, 2)))
+            if rejects:
+                if spec.partial_label:
+                    # Un-paint the out-of-range organ(s) and drop them from the
+                    # annotated set so the partial-label trainer masks their
+                    # channel for this case instead of learning a broken contour.
+                    for idx, canonical, _cc in rejects:
+                        label[label == idx] = 0
+                        if canonical in annotated:
+                            annotated.remove(canonical)
+                else:
+                    return case.case_id, f"volume_reject: {rejects}", overlaps, []
+
     if not label.any():
         return case.case_id, "empty_label", overlaps, []
 
