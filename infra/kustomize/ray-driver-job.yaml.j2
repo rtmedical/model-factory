@@ -87,8 +87,17 @@ spec:
         # editable install (`pip install -e /opt/modelfactory`) inside the
         # image makes any change to /opt/modelfactory/src visible immediately.
         - { name: factory-src, mountPath: /opt/modelfactory/src, readOnly: true }
+        # Also mount the live overlay specs over the image's baked copy, so the
+        # driver's SPECS registry (specs.py::_load_overlay_specs resolves
+        # <repo>/overlays/private/specs from parents[3] of specs.py =
+        # /opt/modelfactory) sees newly-added private datasets without an image
+        # rebuild. Without this, run-wave --dry-run validates on the host (live
+        # overlay) but the in-cluster driver fails with "unknown dataset keys".
+        - { name: factory-overlays, mountPath: /opt/modelfactory/overlays, readOnly: true }
       volumes:
       - name: factory-data
         hostPath: { path: /data/model-factory-nfs, type: Directory }
       - name: factory-src
         hostPath: { path: /data/model-factory/src, type: Directory }
+      - name: factory-overlays
+        hostPath: { path: /data/model-factory/overlays, type: Directory }
