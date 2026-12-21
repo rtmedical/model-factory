@@ -25,3 +25,7 @@ A regra local mais restritiva prevalece. Esta seção não autoriza operações 
 - A extensão `.md` por si só não caracteriza baixo risco: esta via não se aplica automaticamente a FMEA, requisitos clínicos, IFU, critérios de aceitação, referências científicas ou documentos usados como entrada do produto. A implantação de filtros permanentes de CI exige alteração própria e verificada.
 
 <!-- RTMEDICAL_DOCS_ONLY_CI_END -->
+
+### Instrucoes locais complementares
+
+Antes de trabalhar neste repositorio, leia e cumpra tambem [CLAUDE.md](CLAUDE.md), que contem as regras locais anteriores. As regras locais mais restritivas permanecem vigentes.
